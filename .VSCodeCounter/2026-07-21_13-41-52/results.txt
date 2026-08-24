@@ -1,0 +1,187 @@
+Date : 2026-07-21 13:41:52
+Directory : c:\xampp\htdocs\manajemen-risiko-aset
+Total : 117 files,  18880 codes, 855 comments, 1223 blanks, all 20958 lines
+
+Languages
++------------+------------+------------+------------+------------+------------+
+| language   | files      | code       | comment    | blank      | total      |
++------------+------------+------------+------------+------------+------------+
+| JSON       |          4 |     12,180 |          0 |          4 |     12,184 |
+| PHP        |        105 |      6,582 |        854 |      1,183 |      8,619 |
+| JavaScript |          5 |         40 |          1 |         13 |         54 |
+| Markdown   |          1 |         39 |          0 |         21 |         60 |
+| XML        |          1 |         36 |          0 |          1 |         37 |
+| PostCSS    |          1 |          3 |          0 |          1 |          4 |
++------------+------------+------------+------------+------------+------------+
+
+Directories
++-------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                                    | files      | code       | comment    | blank      | total      |
++-------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                                       |        117 |     18,880 |        855 |      1,223 |     20,958 |
+| . (Files)                                                                                                               |          9 |     12,288 |          1 |         33 |     12,322 |
+| app                                                                                                                     |         26 |      1,042 |        169 |        252 |      1,463 |
+| app\Http                                                                                                                |         17 |        891 |        129 |        209 |      1,229 |
+| app\Http\Controllers                                                                                                    |         15 |        816 |        103 |        191 |      1,110 |
+| app\Http\Controllers (Files)                                                                                            |          6 |        584 |         43 |        127 |        754 |
+| app\Http\Controllers\Auth                                                                                               |          9 |        232 |         60 |         64 |        356 |
+| app\Http\Requests                                                                                                       |          2 |         75 |         26 |         18 |        119 |
+| app\Http\Requests (Files)                                                                                               |          1 |         23 |          5 |          4 |         32 |
+| app\Http\Requests\Auth                                                                                                  |          1 |         52 |         21 |         14 |         87 |
+| app\Models                                                                                                              |          6 |        117 |         26 |         30 |        173 |
+| app\Providers                                                                                                           |          1 |         12 |          8 |          5 |         25 |
+| app\View                                                                                                                |          2 |         22 |          6 |          8 |         36 |
+| app\View\Components                                                                                                     |          2 |         22 |          6 |          8 |         36 |
+| bootstrap                                                                                                               |          2 |         19 |          2 |          6 |         27 |
+| config                                                                                                                  |         10 |        514 |        558 |        196 |      1,268 |
+| database                                                                                                                |         15 |        490 |         86 |         72 |        648 |
+| database\factories                                                                                                      |          1 |         26 |         14 |          6 |         46 |
+| database\migrations                                                                                                     |         12 |        358 |         64 |         57 |        479 |
+| database\seeders                                                                                                        |          2 |        106 |          8 |          9 |        123 |
+| public                                                                                                                  |          1 |         10 |          4 |          7 |         21 |
+| resources                                                                                                               |         41 |      4,090 |         22 |        502 |      4,614 |
+| resources\css                                                                                                           |          1 |          3 |          0 |          1 |          4 |
+| resources\js                                                                                                            |          2 |          7 |          0 |          6 |         13 |
+| resources\views                                                                                                         |         38 |      4,080 |         22 |        495 |      4,597 |
+| resources\views (Files)                                                                                                 |          2 |        374 |          0 |         19 |        393 |
+| resources\views\assets                                                                                                  |          3 |      1,218 |          8 |        136 |      1,362 |
+| resources\views\auth                                                                                                    |          7 |        278 |          4 |         64 |        346 |
+| resources\views\components                                                                                              |         13 |        155 |          2 |         28 |        185 |
+| resources\views\knowledge                                                                                               |          3 |        573 |          0 |         73 |        646 |
+| resources\views\layouts                                                                                                 |          3 |        326 |          0 |         50 |        376 |
+| resources\views\profile                                                                                                 |          4 |        166 |          0 |         34 |        200 |
+| resources\views\profile (Files)                                                                                         |          1 |         26 |          0 |          4 |         30 |
+| resources\views\profile\partials                                                                                        |          3 |        140 |          0 |         30 |        170 |
+| resources\views\risks                                                                                                   |          3 |        990 |          8 |         91 |      1,089 |
+| routes                                                                                                                  |          3 |         92 |          5 |         33 |        130 |
+| tests                                                                                                                   |         10 |        335 |          8 |        122 |        465 |
+| tests (Files)                                                                                                           |          1 |          6 |          1 |          4 |         11 |
+| tests\Feature                                                                                                           |          8 |        319 |          4 |        114 |        437 |
+| tests\Feature (Files)                                                                                                   |          2 |         87 |          4 |         29 |        120 |
+| tests\Feature\Auth                                                                                                      |          6 |        232 |          0 |         85 |        317 |
+| tests\Unit                                                                                                              |          1 |         10 |          3 |          4 |         17 |
++-------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++-------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| filename                                                                                                                | language   | code       | comment    | blank      | total      |
++-------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| c:\xampp\htdocs\manajemen-risiko-aset\README.md                                                                         | Markdown   |         39 |          0 |         21 |         60 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\AssetController.php                                          | PHP        |        144 |         16 |         36 |        196 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\Auth\AuthenticatedSessionController.php                      | PHP        |         28 |          9 |         11 |         48 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\Auth\ConfirmablePasswordController.php                       | PHP        |         28 |          6 |          7 |         41 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\Auth\EmailVerificationNotificationController.php             | PHP        |         16 |          3 |          6 |         25 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\Auth\EmailVerificationPromptController.php                   | PHP        |         15 |          3 |          4 |         22 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\Auth\NewPasswordController.php                               | PHP        |         42 |         14 |          8 |         64 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\Auth\PasswordController.php                                  | PHP        |         21 |          3 |          6 |         30 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\Auth\PasswordResetLinkController.php                         | PHP        |         28 |         11 |          7 |         46 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\Auth\RegisteredUserController.php                            | PHP        |         35 |          8 |          9 |         52 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\Auth\VerifyEmailController.php                               | PHP        |         19 |          3 |          6 |         28 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\Controller.php                                               | PHP        |          5 |          1 |          3 |          9 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\DashboardController.php                                      | PHP        |         15 |          2 |          4 |         21 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\KnowledgeAssetController.php                                 | PHP        |        148 |          2 |         32 |        182 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\ProfileController.php                                        | PHP        |         38 |          9 |         14 |         61 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Controllers\RiskController.php                                           | PHP        |        234 |         13 |         38 |        285 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Requests\Auth\LoginRequest.php                                           | PHP        |         52 |         21 |         14 |         87 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Http\Requests\ProfileUpdateRequest.php                                        | PHP        |         23 |          5 |          4 |         32 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Models\Asset.php                                                              | PHP        |         32 |          5 |          6 |         43 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Models\KnowledgeAsset.php                                                     | PHP        |         15 |          2 |          5 |         22 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Models\KnowledgeExpertise.php                                                 | PHP        |          6 |          1 |          4 |         11 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Models\KnowledgeSharing.php                                                   | PHP        |          6 |          1 |          4 |         11 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Models\Risk.php                                                               | PHP        |         32 |          0 |          4 |         36 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Models\User.php                                                               | PHP        |         26 |         17 |          7 |         50 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\Providers\AppServiceProvider.php                                              | PHP        |         12 |          8 |          5 |         25 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\View\Components\AppLayout.php                                                 | PHP        |         11 |          3 |          4 |         18 |
+| c:\xampp\htdocs\manajemen-risiko-aset\app\View\Components\GuestLayout.php                                               | PHP        |         11 |          3 |          4 |         18 |
+| c:\xampp\htdocs\manajemen-risiko-aset\bootstrap\app.php                                                                 | PHP        |         14 |          2 |          3 |         19 |
+| c:\xampp\htdocs\manajemen-risiko-aset\bootstrap\providers.php                                                           | PHP        |          5 |          0 |          3 |          8 |
+| c:\xampp\htdocs\manajemen-risiko-aset\composer.json                                                                     | JSON       |         87 |          0 |          1 |         88 |
+| c:\xampp\htdocs\manajemen-risiko-aset\composer.lock                                                                     | JSON       |      8,473 |          0 |          1 |      8,474 |
+| c:\xampp\htdocs\manajemen-risiko-aset\config\app.php                                                                    | PHP        |         22 |         82 |         23 |        127 |
+| c:\xampp\htdocs\manajemen-risiko-aset\config\auth.php                                                                   | PHP        |         29 |         74 |         15 |        118 |
+| c:\xampp\htdocs\manajemen-risiko-aset\config\cache.php                                                                  | PHP        |         64 |         35 |         19 |        118 |
+| c:\xampp\htdocs\manajemen-risiko-aset\config\database.php                                                               | PHP        |        119 |         43 |         23 |        185 |
+| c:\xampp\htdocs\manajemen-risiko-aset\config\filesystems.php                                                            | PHP        |         36 |         32 |         13 |         81 |
+| c:\xampp\htdocs\manajemen-risiko-aset\config\logging.php                                                                | PHP        |         79 |         33 |         21 |        133 |
+| c:\xampp\htdocs\manajemen-risiko-aset\config\mail.php                                                                   | PHP        |         57 |         43 |         19 |        119 |
+| c:\xampp\htdocs\manajemen-risiko-aset\config\queue.php                                                                  | PHP        |         65 |         45 |         20 |        130 |
+| c:\xampp\htdocs\manajemen-risiko-aset\config\services.php                                                               | PHP        |         20 |         11 |          8 |         39 |
+| c:\xampp\htdocs\manajemen-risiko-aset\config\session.php                                                                | PHP        |         23 |        160 |         35 |        218 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\factories\UserFactory.php                                                | PHP        |         26 |         14 |          6 |         46 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\0001_01_01_000000_create_users_table.php                      | PHP        |         38 |          6 |          6 |         50 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\0001_01_01_000001_create_cache_table.php                      | PHP        |         25 |          6 |          5 |         36 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\0001_01_01_000002_create_jobs_table.php                       | PHP        |         46 |          6 |          6 |         58 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\2026_07_01_062327_create_assets_table.php                     | PHP        |         37 |         14 |          9 |         60 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\2026_07_01_062408_create_risks_table.php                      | PHP        |         30 |          8 |          5 |         43 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\2026_07_03_035722_add_treatment_columns_to_risks_table.php    | PHP        |         23 |          7 |          4 |         34 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\2026_07_07_135950_add_status_residual_to_risks_table.php      | PHP        |         19 |          6 |          3 |         28 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\2026_07_14_024414_create_knowledge_assets_table.php           | PHP        |         30 |          0 |          3 |         33 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\2026_07_14_024453_create_knowledge_expertises_table.php       | PHP        |         24 |          0 |          3 |         27 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\2026_07_14_024510_create_knowledge_sharings_table.php         | PHP        |         25 |          0 |          3 |         28 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\2026_07_15_061944_add_role_and_user_relations_to_tables.php   | PHP        |         40 |          4 |          6 |         50 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\migrations\2026_07_21_063952_add_relations_to_knowledge_assets_table.php | PHP        |         21 |          7 |          4 |         32 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\seeders\DatabaseSeeder.php                                               | PHP        |         23 |          5 |          4 |         32 |
+| c:\xampp\htdocs\manajemen-risiko-aset\database\seeders\KnowledgeManagementSeeder.php                                    | PHP        |         83 |          3 |          5 |         91 |
+| c:\xampp\htdocs\manajemen-risiko-aset\package-lock.json                                                                 | JSON       |      3,599 |          0 |          1 |      3,600 |
+| c:\xampp\htdocs\manajemen-risiko-aset\package.json                                                                      | JSON       |         21 |          0 |          1 |         22 |
+| c:\xampp\htdocs\manajemen-risiko-aset\phpunit.xml                                                                       | XML        |         36 |          0 |          1 |         37 |
+| c:\xampp\htdocs\manajemen-risiko-aset\postcss.config.js                                                                 | JavaScript |          6 |          0 |          1 |          7 |
+| c:\xampp\htdocs\manajemen-risiko-aset\public\index.php                                                                  | PHP        |         10 |          4 |          7 |         21 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\css\app.css                                                             | PostCSS    |          3 |          0 |          1 |          4 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\js\app.js                                                               | JavaScript |          4 |          0 |          4 |          8 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\js\bootstrap.js                                                         | JavaScript |          3 |          0 |          2 |          5 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\assets\create.blade.php                                           | PHP        |        396 |          6 |         45 |        447 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\assets\edit.blade.php                                             | PHP        |        389 |          2 |         41 |        432 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\assets\index.blade.php                                            | PHP        |        433 |          0 |         50 |        483 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\auth\confirm-password.blade.php                                   | PHP        |         22 |          0 |          6 |         28 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\auth\forgot-password.blade.php                                    | PHP        |         21 |          0 |          5 |         26 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\auth\login.blade.php                                              | PHP        |         88 |          4 |         19 |        111 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\auth\logout-confirm.blade.php                                     | PHP        |         47 |          0 |         13 |         60 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\auth\register.blade.php                                           | PHP        |         42 |          0 |          7 |         49 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\auth\reset-password.blade.php                                     | PHP        |         32 |          0 |          8 |         40 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\auth\verify-email.blade.php                                       | PHP        |         26 |          0 |          6 |         32 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\application-logo.blade.php                             | PHP        |          3 |          0 |          1 |          4 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\auth-session-status.blade.php                          | PHP        |          6 |          0 |          2 |          8 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\danger-button.blade.php                                | PHP        |          3 |          0 |          1 |          4 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\dropdown-link.blade.php                                | PHP        |          1 |          0 |          1 |          2 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\dropdown.blade.php                                     | PHP        |         31 |          0 |          5 |         36 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\input-error.blade.php                                  | PHP        |          8 |          0 |          2 |         10 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\input-label.blade.php                                  | PHP        |          4 |          0 |          2 |          6 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\modal.blade.php                                        | PHP        |         73 |          2 |          4 |         79 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\nav-link.blade.php                                     | PHP        |          9 |          0 |          3 |         12 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\primary-button.blade.php                               | PHP        |          3 |          0 |          1 |          4 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\responsive-nav-link.blade.php                          | PHP        |          9 |          0 |          3 |         12 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\secondary-button.blade.php                             | PHP        |          3 |          0 |          1 |          4 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\components\text-input.blade.php                                   | PHP        |          2 |          0 |          2 |          4 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\dashboard.blade.php                                               | PHP        |        104 |          0 |         11 |        115 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\knowledge\create.blade.php                                        | PHP        |        166 |          0 |         25 |        191 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\knowledge\edit.blade.php                                          | PHP        |        167 |          0 |         26 |        193 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\knowledge\index.blade.php                                         | PHP        |        240 |          0 |         22 |        262 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\layouts\app.blade.php                                             | PHP        |        214 |          0 |         32 |        246 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\layouts\guest.blade.php                                           | PHP        |         26 |          0 |          5 |         31 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\layouts\navigation.blade.php                                      | PHP        |         86 |          0 |         13 |         99 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\profile\edit.blade.php                                            | PHP        |         26 |          0 |          4 |         30 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\profile\partials\delete-user-form.blade.php                       | PHP        |         45 |          0 |         11 |         56 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\profile\partials\update-password-form.blade.php                   | PHP        |         41 |          0 |          8 |         49 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\profile\partials\update-profile-information-form.blade.php        | PHP        |         54 |          0 |         11 |         65 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\risks\create.blade.php                                            | PHP        |        321 |          1 |         29 |        351 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\risks\edit.blade.php                                              | PHP        |        318 |          2 |         34 |        354 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\risks\index.blade.php                                             | PHP        |        351 |          5 |         28 |        384 |
+| c:\xampp\htdocs\manajemen-risiko-aset\resources\views\welcome.blade.php                                                 | PHP        |        270 |          0 |          8 |        278 |
+| c:\xampp\htdocs\manajemen-risiko-aset\routes\auth.php                                                                   | PHP        |         43 |          0 |         17 |         60 |
+| c:\xampp\htdocs\manajemen-risiko-aset\routes\console.php                                                                | PHP        |          6 |          0 |          3 |          9 |
+| c:\xampp\htdocs\manajemen-risiko-aset\routes\web.php                                                                    | PHP        |         43 |          5 |         13 |         61 |
+| c:\xampp\htdocs\manajemen-risiko-aset\tailwind.config.js                                                                | JavaScript |         17 |          1 |          4 |         22 |
+| c:\xampp\htdocs\manajemen-risiko-aset\tests\Feature\Auth\AuthenticationTest.php                                         | PHP        |         40 |          0 |         15 |         55 |
+| c:\xampp\htdocs\manajemen-risiko-aset\tests\Feature\Auth\EmailVerificationTest.php                                      | PHP        |         43 |          0 |         16 |         59 |
+| c:\xampp\htdocs\manajemen-risiko-aset\tests\Feature\Auth\PasswordConfirmationTest.php                                   | PHP        |         32 |          0 |         13 |         45 |
+| c:\xampp\htdocs\manajemen-risiko-aset\tests\Feature\Auth\PasswordResetTest.php                                          | PHP        |         52 |          0 |         22 |         74 |
+| c:\xampp\htdocs\manajemen-risiko-aset\tests\Feature\Auth\PasswordUpdateTest.php                                         | PHP        |         41 |          0 |         11 |         52 |
+| c:\xampp\htdocs\manajemen-risiko-aset\tests\Feature\Auth\RegistrationTest.php                                           | PHP        |         24 |          0 |          8 |         32 |
+| c:\xampp\htdocs\manajemen-risiko-aset\tests\Feature\ExampleTest.php                                                     | PHP        |         11 |          4 |          5 |         20 |
+| c:\xampp\htdocs\manajemen-risiko-aset\tests\Feature\ProfileTest.php                                                     | PHP        |         76 |          0 |         24 |        100 |
+| c:\xampp\htdocs\manajemen-risiko-aset\tests\TestCase.php                                                                | PHP        |          6 |          1 |          4 |         11 |
+| c:\xampp\htdocs\manajemen-risiko-aset\tests\Unit\ExampleTest.php                                                        | PHP        |         10 |          3 |          4 |         17 |
+| c:\xampp\htdocs\manajemen-risiko-aset\vite.config.js                                                                    | JavaScript |         10 |          0 |          2 |         12 |
+| Total                                                                                                                   |            |     18,880 |        855 |      1,223 |     20,958 |
++-------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
