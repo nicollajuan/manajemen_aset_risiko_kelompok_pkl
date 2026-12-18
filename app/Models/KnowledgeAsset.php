@@ -25,6 +25,16 @@ class KnowledgeAsset extends Model
     {
         return $this->belongsTo(Asset::class, 'asset_id');
     }
+    // Tambahkan di dalam class KnowledgeAsset
+public function getNamaAsetTikAttribute()
+{
+    return $this->asset ? $this->asset->nama_aset : null;
+}
+
+public function getKodeRisikoAttribute()
+{
+    return $this->risk ? $this->risk->kode_risiko : null;
+}
 
     // Relasi ke Risiko TIK (Opsional)
     public function risk()

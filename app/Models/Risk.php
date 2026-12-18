@@ -12,7 +12,7 @@ class Risk extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id',             // 🌟 Ditambahkan agar kepemilikan data tercatat
+        'user_id',
         'asset_id',
         'kode_risiko',
         'jenis_risiko',      
@@ -30,13 +30,18 @@ class Risk extends Model
         'keluaran',
         'target_implementasi',
         'penanggung_jawab',
-        'residual_risk',       // 🌟 Ditambahkan
+        'residual_risk',
         'status_residual',  
         
-        // 🌟 Kolom Workflow Persetujuan BPMN
+        // Kolom Workflow Validasi Maker-Checker
         'status_approval',
+        'alasan_penolakan',
         'catatan_koreksi_admin',
     ];
+
+    // ==========================================
+    // 🔗 RELASI ELOQUENT
+    // ==========================================
 
     // Relasi ke Aset TIK Induk
     public function asset()
@@ -44,9 +49,34 @@ class Risk extends Model
         return $this->belongsTo(Asset::class, 'asset_id');
     }
 
-    // Relasi ke User
+    // Relasi ke User Pengusul
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Relasi ke Repositori Pengetahuan (SOP/Mitigasi yang merujuk risiko ini)
+    public function knowledgeAssets()
+    {
+        return $this->hasMany(KnowledgeAsset::class, 'risk_id');
+    }
+
+    // ==========================================
+    // 🔍 QUERY SCOPES
+    // ==========================================
+
+    public function scopeApproved($query)
+    {
+        return $query->where('status_approval', 'Disetujui');
+    }
+
+    public function scopePending($query)
+    {
+        return $query->where('status_approval', 'Menunggu');
+    }
+
+    public function scopeHighRisk($query)
+    {
+        return $query->whereIn('level_risiko', ['Tinggi', 'Sangat Tinggi']);
     }
 }

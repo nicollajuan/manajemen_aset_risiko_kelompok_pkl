@@ -1,3 +1,4 @@
+@props(['title' => null])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -5,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'SIM-AsetRisikoKnowledge') }}</title>
+    <title>{{ $title ? $title . ' - ' . config('app.name', 'SPBE Kominfo Kota Kediri') : config('app.name', 'SPBE Kominfo Kota Kediri') }}</title>
 
     <!-- 1. SCRIPT INSTAN SEBELUM RENDER (Cegah FOUC Glitch) -->
     <script>
@@ -38,7 +39,7 @@
     <style>
         [x-cloak] { display: none !important; }
 
-        /* CUSTOM SCROLLBAR MINIMALIS SLIM */
+        /* 1. CUSTOM SCROLLBAR MINIMALIS SLIM */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -70,18 +71,30 @@
             }
         }
 
+        /* 2. PROGRESS BAR TURBO (HALUS & ELEGAN) */
         .turbo-progress-bar {
             height: 3px !important;
-            background-color: #20b2aa !important;
-            box-shadow: 0 0 10px #20b2aa !important;
+            background: linear-gradient(90deg, #20b2aa, #10b981) !important;
+            box-shadow: 0 0 10px rgba(32, 178, 170, 0.6) !important;
+            z-index: 9999999 !important;
         }
 
+        /* 3. SMOOTH PAGE FADE TRANSITION */
         .page-fade-in {
-            animation: fadeIn 0.15s ease-in-out;
+            animation: fastFadeIn 0.12s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        @keyframes fadeIn {
-            from { opacity: 0.92; transform: translateY(2px); }
+        @keyframes fastFadeIn {
+            from { opacity: 0.88; transform: translateY(1px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 4. KONSISTENSI FEEDBACK TOMBOL SAAT DITEKAN */
+        button, a[href], .cursor-pointer {
+            -webkit-tap-highlight-color: transparent;
+        }
+        button:active, a[href]:active {
+            transform: scale(0.985);
+            transition: transform 0.05s ease;
         }
 
         .sidebar-no-scrollbar::-webkit-scrollbar {
@@ -355,7 +368,7 @@
                                 <span class="inline-block w-1.5 h-1.5 bg-slate-400 rounded-2xs"></span>
                                 <span>Manajemen Aset TIK</span>
                             </span>
-                            @if(auth()->user()->role === 'admin' && isset($pendingAssetsCount) && $pendingAssetsCount > 0)
+                            @if(auth()->user()->role === 'admin' && isset($pendingAssetsCount) &&$pendingAssetsCount > 0)
                                 <span class="inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold leading-none text-white bg-rose-600 rounded-full">
                                     {{ $pendingAssetsCount }}
                                 </span>
@@ -371,7 +384,7 @@
                                 <span class="inline-block w-1.5 h-1.5 bg-slate-400 rounded-2xs"></span>
                                 <span>Risiko & Matrix</span>
                             </span>
-                            @if(auth()->user()->role === 'admin' && isset($pendingRisksCount) && $pendingRisksCount > 0)
+                            @if(auth()->user()->role === 'admin' && isset($pendingRisksCount) &&$pendingRisksCount > 0)
                                 <span class="inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold leading-none text-white bg-rose-600 rounded-full">
                                     {{ $pendingRisksCount }}
                                 </span>
@@ -387,7 +400,7 @@
                                 <span class="inline-block w-1.5 h-1.5 bg-slate-400 rounded-2xs"></span>
                                 <span>Manajemen Pengetahuan</span>
                             </span>
-                            @if(auth()->user()->role === 'admin' && isset($pendingKmCount) && $pendingKmCount > 0)
+                            @if(auth()->user()->role === 'admin' && isset($pendingKmCount) &&$pendingKmCount > 0)
                                 <span class="inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold leading-none text-white bg-rose-600 rounded-full">
                                     {{ $pendingKmCount }}
                                 </span>
@@ -420,19 +433,19 @@
                             <div class="py-1 bg-[#141f33] divide-y divide-slate-800/50">
                                 <a href="{{ route('assets.index') }}" @click="isHovered = false" class="flex items-center justify-between px-4 py-2.5 text-xs font-medium transition duration-150 {{ request()->routeIs('assets.*') ? 'text-[#2082cd] font-bold bg-[#111a2b]' : 'text-slate-300 hover:text-white hover:bg-[#15233c]' }}">
                                     <span>Manajemen Aset TIK</span>
-                                    @if(auth()->user()->role === 'admin' && isset($pendingAssetsCount) && $pendingAssetsCount > 0)
+                                    @if(auth()->user()->role === 'admin' && isset($pendingAssetsCount) &&$pendingAssetsCount > 0)
                                         <span class="px-1.5 py-0.2 text-[9px] font-bold text-white bg-rose-600 rounded-full">{{ $pendingAssetsCount }}</span>
                                     @endif
                                 </a>
                                 <a href="{{ route('risks.index') }}" @click="isHovered = false" class="flex items-center justify-between px-4 py-2.5 text-xs font-medium transition duration-150 {{ request()->routeIs('risks.*') ? 'text-[#2082cd] font-bold bg-[#111a2b]' : 'text-slate-300 hover:text-white hover:bg-[#15233c]' }}">
                                     <span>Risiko & Matrix</span>
-                                    @if(auth()->user()->role === 'admin' && isset($pendingRisksCount) && $pendingRisksCount > 0)
+                                    @if(auth()->user()->role === 'admin' && isset($pendingRisksCount) &&$pendingRisksCount > 0)
                                         <span class="px-1.5 py-0.2 text-[9px] font-bold text-white bg-rose-600 rounded-full">{{ $pendingRisksCount }}</span>
                                     @endif
                                 </a>
                                 <a href="{{ route('knowledge.index') }}" @click="isHovered = false" class="flex items-center justify-between px-4 py-2.5 text-xs font-medium transition duration-150 {{ request()->routeIs('knowledge.*') ? 'text-[#2082cd] font-bold bg-[#111a2b]' : 'text-slate-300 hover:text-white hover:bg-[#15233c]' }}">
                                     <span>Manajemen Pengetahuan</span>
-                                    @if(auth()->user()->role === 'admin' && isset($pendingKmCount) && $pendingKmCount > 0)
+                                    @if(auth()->user()->role === 'admin' && isset($pendingKmCount) &&$pendingKmCount > 0)
                                         <span class="px-1.5 py-0.2 text-[9px] font-bold text-white bg-rose-600 rounded-full">{{ $pendingKmCount }}</span>
                                     @endif
                                 </a>
@@ -486,7 +499,7 @@
                             </svg>
                         </div>
 
-                        <span class="hidden sm:inline-block truncate max-w-[200px]">{{ Auth::user()->email ?? Auth::user()->name }} / {{ Auth::user()->name }}</span>
+                        <span class="hidden sm:inline-block truncate max-w-[200px]">{{ Auth::user()->name }}</span>
 
                         <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 flex-shrink-0" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -595,12 +608,15 @@
 
     function initializeComponents() {
         if (window.jQuery && $.fn.select2) {
-            $('.searchable-select').select2({
-                width: '100%',
-                placeholder: function() {
-                    return $(this).attr('placeholder') || "-- Pilih Data --";
-                },
-                allowClear: false
+            $('.searchable-select').each(function() {
+                if (!$(this).data('select2')) {$(this).select2({
+                        width: '100%',
+                        placeholder: function() {
+                            return $(this).attr('placeholder') || "-- Pilih Data --";
+                        },
+                        allowClear: false
+                    });
+                }
             });
         }
         triggerAlerts();
@@ -659,6 +675,15 @@
         }
     });
 
+    // 4. CLEANUP TURBO CACHE AGAR TIDAK TERJADI DUPLIKASI ATAU FLICKER
+    document.addEventListener("turbo:before-cache", function() {
+        if (window.jQuery && $.fn.select2) {
+            $('select.select2-hidden-accessible').select2('destroy');
+        }
+        const toast = document.getElementById('global-copy-toast');
+        if (toast) toast.classList.remove('show');
+    });
+
     document.addEventListener("turbo:load", function() {
         if (window.innerWidth >= 768 && localStorage.getItem('sidebar_closed') === 'true') {
             document.documentElement.classList.add('sidebar-is-closed');
@@ -672,8 +697,7 @@
         const scrollContainer = document.getElementById('main-content-scroll');
         if (scrollContainer) {
             scrollContainer.addEventListener('scroll', function() {
-                if ($('.select2-container--open').length > 0) {
-                    $('select.select2-hidden-accessible').select2('close');
+                if ($('.select2-container--open').length > 0) {$('select.select2-hidden-accessible').select2('close');
                 }
             }, { passive: true });
         }

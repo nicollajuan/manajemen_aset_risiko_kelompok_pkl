@@ -6,18 +6,17 @@ use App\Models\Risk;
 use App\Models\Asset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel; // Untuk Export Excel
+use Barryvdh\DomPDF\Facade\Pdf;      // Untuk Export PDF/Cetak Form
 
 class RiskController extends Controller
 {
-    /**
-     * Helper internal untuk mencatat aktivitas ke tabel activity_logs
-     */
     private function recordLog($aksi, $deskripsi)
     {
         DB::table('activity_logs')->insert([
             'user_id'    => auth()->id(),
             'modul'      => 'Risk Management',
-            'aksi'       => $aksi, // 'dibuat', 'diperbarui', 'divalidasi', 'ditolak', 'dihapus', 'dipulihkan'
+            'aksi'       => $aksi,
             'deskripsi'  => $deskripsi,
             'created_at' => now(),
             'updated_at' => now(),
@@ -35,7 +34,6 @@ class RiskController extends Controller
             $query->onlyTrashed();
         }
 
-        // Isolasi Data: Non-Admin hanya melihat data miliknya ATAU data publik yang Disetujui
         if ($user->role !== 'admin') {
             $query->where(function ($q) use ($user) {
                 $q->where('user_id', $user->id)
@@ -43,7 +41,6 @@ class RiskController extends Controller
             });
         }
 
-        // Filter Pencarian
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -63,7 +60,6 @@ class RiskController extends Controller
         $risks = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
         $assets = Asset::select('id', 'kode_aset', 'nama_aset', 'klasifikasi')->get();
 
-        // Hitung Statistik
         $statQuery = Risk::query();
         if ($user->role !== 'admin') {
             $statQuery->where('user_id', $user->id);
@@ -72,39 +68,124 @@ class RiskController extends Controller
         $totalHigh      = (clone $statQuery)->whereIn('level_risiko', ['Tinggi', 'Sangat Tinggi'])->count();
         $totalMitigated = (clone $statQuery)->where('status_residual', 'Acceptable')->count();
 
-        // Riwayat Log Aktivitas Risiko
         $activityQuery = DB::table('activity_logs')->where('modul', 'Risk Management');
         if ($user->role !== 'admin') {
             $activityQuery->where('user_id', $user->id);
         }
         $recentActivities = $activityQuery->orderBy('created_at', 'desc')->limit(5)->get();
 
-        // Notifikasi Khusus User
         $rejectedCount = 0;
         $approvedCount = 0;
-
         if ($user->role !== 'admin') {
-            $rejectedCount = Risk::where('user_id', $user->id)
-                ->where('status_approval', 'Ditolak')
-                ->count();
-
-            $approvedCount = Risk::where('user_id', $user->id)
-                ->where('status_approval', 'Disetujui')
-                ->where('updated_at', '>=', now()->subHours(24))
-                ->count();
+            $rejectedCount = Risk::where('user_id', $user->id)->where('status_approval', 'Ditolak')->count();
+            $approvedCount = Risk::where('user_id', $user->id)->where('status_approval', 'Disetujui')->where('updated_at', '>=', now()->subHours(24))->count();
         }
 
         return view('risks.index', compact(
-            'risks', 
-            'assets',
-            'totalRisiko',
-            'totalHigh',
-            'totalMitigated',
-            'recentActivities',
-            'showArchived',
-            'rejectedCount',
-            'approvedCount'
+            'risks', 'assets', 'totalRisiko', 'totalHigh', 'totalMitigated',
+            'recentActivities', 'showArchived', 'rejectedCount', 'approvedCount'
         ));
+    }
+
+    // Method untuk Export Excel Register Risiko
+    public function exportExcel(Request $request)
+    {
+        $user = auth()->user();
+        $query = Risk::with(['asset', 'user']);
+
+        if ($user->role !== 'admin') {
+            $query->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('status_approval', 'Disetujui');
+            });
+        }
+
+        if ($request->filled('kategori')) {
+            $query->where('kategori_keamanan', $request->kategori);
+        }
+
+        $risks = $query->orderBy('created_at', 'desc')->get();
+
+        $this->recordLog('export', 'Export Data Register Risiko (Excel)');
+
+        // Menggunakan Anonymous Class Export jika tidak membuat file App\Exports\RiskExport terpisah
+        return Excel::download(new class($risks) implements \Maatwebsite\Excel\Concerns\FromCollection, \Maatwebsite\Excel\Concerns\WithHeadings, \Maatwebsite\Excel\Concerns\WithMapping {
+            protected $risks;
+
+            public function __construct($risks) {
+                $this->risks = $risks;
+            }
+
+            public function collection() {
+                return $this->risks;
+            }
+
+            public function headings(): array {
+                return [
+                    'Kode Risiko',
+                    'Jenis Risiko',
+                    'Nama Aset Terkait',
+                    'Ancaman / Kejadian',
+                    'Kerentanan / Kelemahan',
+                    'Kategori Keamanan',
+                    'Area Dampak',
+                    'Skor Dampak',
+                    'Skor Kemungkinan',
+                    'Nilai Inherent Risk',
+                    'Level Risiko',
+                    'Opsi Penanganan',
+                    'Status Residual',
+                    'Status Approval'
+                ];
+            }
+
+            public function map($risk): array {
+                return [
+                    $risk->kode_risiko,
+                    $risk->jenis_risiko ?? 'Negatif',
+                    $risk->asset ? $risk->asset->nama_aset : '-',
+                    $risk->ancaman,
+                    $risk->kerawanan ?? '-',
+                    $risk->kategori_keamanan,
+                    $risk->area_dampak ?? '-',
+                    $risk->skor_dampak,
+                    $risk->skor_kemungkinan,
+                    $risk->nilai_inherent_risk,
+                    $risk->level_risiko,
+                    $risk->opsi_penanganan ?? '-',
+                    $risk->status_residual ?? 'N/A',
+                    $risk->status_approval ?? 'Disetujui'
+                ];
+            }
+        }, 'Risk_Register_SPBE_' . date('Y-m-d') . '.xlsx');
+    }
+
+    // Method untuk Export / Cetak PDF Register Risiko
+    public function exportPdf(Request $request)
+    {
+        $user = auth()->user();
+        $query = Risk::with(['asset', 'user']);
+
+        if ($user->role !== 'admin') {
+            $query->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('status_approval', 'Disetujui');
+            });
+        }
+
+        if ($request->filled('kategori')) {
+            $query->where('kategori_keamanan', $request->kategori);
+        }
+
+        $risks = $query->orderBy('created_at', 'desc')->get();
+
+        $this->recordLog('export', 'Cetak Document Risk Register (PDF)');
+
+        // Jika file view pdf belum ada, dapat dipasang stream landscape dasar
+        $pdf = Pdf::loadView('risks.pdf', compact('risks'))
+                  ->setPaper('a4', 'landscape');
+
+        return $pdf->stream('Risk_Register_SPBE_' . date('Y-m-d') . '.pdf');
     }
 
     public function activityLogs()
@@ -150,9 +231,17 @@ class RiskController extends Controller
         
         $asset = Asset::find($validated['asset_id']);
         if ($asset && !empty($asset->kode_aset)) {
-            $kodeAsetInduk = $asset->kode_aset;
-            $riskCount = Risk::withTrashed()->where('asset_id', $asset->id)->count();
-            $kodeRisiko = ($riskCount === 0) ? $kodeAsetInduk . '-R1' : $kodeAsetInduk . '-R' . ($riskCount + 1);
+            $lastRisk = Risk::withTrashed()
+                ->where('asset_id', $asset->id)
+                ->orderByRaw("CAST(SUBSTRING_INDEX(kode_risiko, '-R', -1) AS UNSIGNED) DESC")
+                ->first();
+            
+            $nextIdx = 1;
+            if ($lastRisk && str_contains($lastRisk->kode_risiko, '-R')) {
+                $parts = explode('-R', $lastRisk->kode_risiko);
+                $nextIdx = intval(end($parts)) + 1;
+            }
+            $kodeRisiko = $asset->kode_aset . '-R' . $nextIdx;
         } else {
             $lastRisk = Risk::withTrashed()->orderBy('id', 'desc')->first();
             $nextNumber = $lastRisk ? $lastRisk->id + 1 : 1;
@@ -179,10 +268,10 @@ class RiskController extends Controller
 
         if ($user->role === 'admin') {
             $statusApproval = 'Disetujui';
-            $pesan = 'Analisis Risiko ' . $kodeRisiko . ' berhasil ditambahkan dan langsung di-ACC!';
+            $pesan = 'Analisis Risiko ' . $kodeRisiko . ' berhasil ditambahkan dan langsung aktif!';
         } else {
             $statusApproval = 'Menunggu';
-            $pesan = 'Usulan Analisis Risiko ' . $kodeRisiko . ' berhasil dikirim! Menunggu validasi Admin.';
+            $pesan = 'Usulan Analisis Risiko ' . $kodeRisiko . ' berhasil diajukan! Menunggu validasi Admin.';
         }
 
         Risk::create([
@@ -227,7 +316,7 @@ class RiskController extends Controller
         $isRejected = ($risk->status_approval === 'Ditolak');
 
         if (!$isAdmin && !$isRejected && $risk->user_id !== $user->id) {
-            return redirect()->route('risks.index')->with('error', 'Akses ditolak! Anda hanya dapat mengedit analisis risiko milik sendiri yang berstatus Ditolak.');
+            return redirect()->route('risks.index')->with('error', 'Akses ditolak! Anda hanya dapat merevisi usulan yang ditolak.');
         }
 
         $assets = Asset::select('id', 'kode_aset', 'nama_aset', 'klasifikasi')->get();
@@ -268,8 +357,17 @@ class RiskController extends Controller
         if ($risk->asset_id != $validated['asset_id']) {
             $asset = Asset::find($validated['asset_id']);
             if ($asset && !empty($asset->kode_aset)) {
-                $riskCount = Risk::withTrashed()->where('asset_id', $asset->id)->where('id', '!=', $risk->id)->count();
-                $kodeRisiko = ($riskCount === 0) ? $asset->kode_aset . '-R1' : $asset->kode_aset . '-R' . ($riskCount + 1);
+                $lastRisk = Risk::withTrashed()
+                    ->where('asset_id', $asset->id)
+                    ->where('id', '!=', $risk->id)
+                    ->orderByRaw("CAST(SUBSTRING_INDEX(kode_risiko, '-R', -1) AS UNSIGNED) DESC")
+                    ->first();
+                $nextIdx = 1;
+                if ($lastRisk && str_contains($lastRisk->kode_risiko, '-R')) {
+                    $parts = explode('-R', $lastRisk->kode_risiko);
+                    $nextIdx = intval(end($parts)) + 1;
+                }
+                $kodeRisiko = $asset->kode_aset . '-R' . $nextIdx;
             }
         }
 
@@ -294,11 +392,11 @@ class RiskController extends Controller
         if ($isAdmin) {
             $statusApproval = 'Disetujui';
             $alasanPenolakan = null;
-            $pesan = 'Analisis Risiko ' . $kodeRisiko . ' berhasil dikoreksi dan langsung di-ACC!';
+            $pesan = 'Analisis Risiko ' . $kodeRisiko . ' berhasil diperbarui!';
         } else {
             $statusApproval = 'Menunggu';
             $alasanPenolakan = null;
-            $pesan = 'Perbaikan Analisis Risiko ' . $kodeRisiko . ' berhasil dikirim! Menunggu validasi Admin.';
+            $pesan = 'Perbaikan Analisis Risiko ' . $kodeRisiko . ' berhasil dikirim ke antrean validasi Admin.';
         }
 
         $risk->update([
@@ -403,6 +501,35 @@ class RiskController extends Controller
         return redirect()->route('risks.index')->with('error', 'Tidak ada data analisis risiko yang dipilih!');
     }
 
+    public function destroy(Risk $risk)
+    {
+        if (auth()->user()->role !== 'admin' && $risk->user_id !== auth()->id()) {
+            return redirect()->route('risks.index')->with('error', 'Anda tidak memiliki izin menghapus data analisis risiko ini.');
+        }
+
+        $kode = $risk->kode_risiko;
+        $risk->delete();
+
+        $this->recordLog('diarsipkan', 'Analisis Risiko ' . $kode);
+
+        return redirect()->route('risks.index')->with('success', 'Analisis Risiko ' . $kode . ' berhasil dipindahkan ke Arsip!');
+    }
+
+    public function forceDestroy($id)
+    {
+        if (auth()->user()->role !== 'admin') {
+            return redirect()->route('risks.index')->with('error', 'Akses Ditolak! Hanya Admin yang berhak memusnahkan risiko permanen.');
+        }
+
+        $risk = Risk::onlyTrashed()->findOrFail($id);
+        $kode = $risk->kode_risiko;
+
+        $risk->forceDelete();
+        $this->recordLog('dimusnahkan', 'Pemusnahan permanen analisis risiko ' . $kode);
+
+        return redirect()->route('risks.index', ['archived' => 1])->with('success', 'Analisis Risiko ' . $kode . ' telah dimusnahkan secara permanen!');
+    }
+
     public function restore($id)
     {
         if (auth()->user()->role !== 'admin') {
@@ -421,25 +548,18 @@ class RiskController extends Controller
     {
         $asset = Asset::find($asset_id);
         if ($asset && !empty($asset->kode_aset)) {
-            $riskCount = Risk::withTrashed()->where('asset_id', $asset->id)->count();
-            $generatedCode = ($riskCount === 0) ? $asset->kode_aset . '-R1' : $asset->kode_aset . '-R' . ($riskCount + 1);
-            return response()->json(['kode_risiko' => $generatedCode]);
+            $lastRisk = Risk::withTrashed()
+                ->where('asset_id', $asset->id)
+                ->orderByRaw("CAST(SUBSTRING_INDEX(kode_risiko, '-R', -1) AS UNSIGNED) DESC")
+                ->first();
+            $nextIdx = 1;
+            if ($lastRisk && str_contains($lastRisk->kode_risiko, '-R')) {
+                $parts = explode('-R', $lastRisk->kode_risiko);
+                $nextIdx = intval(end($parts)) + 1;
+            }
+            return response()->json(['kode_risiko' => $asset->kode_aset . '-R' . $nextIdx]);
         }
 
         return response()->json(['kode_risiko' => 'RSK-001']);
-    }
-
-    public function destroy(Risk $risk)
-    {
-        if (auth()->user()->role !== 'admin' && $risk->user_id !== auth()->id()) {
-            return redirect()->route('risks.index')->with('error', 'Anda tidak memiliki izin menghapus data analisis risiko unit lain.');
-        }
-
-        $kode = $risk->kode_risiko;
-        $risk->delete();
-
-        $this->recordLog('dihapus', 'Analisis Risiko ' . $kode);
-
-        return redirect()->route('risks.index')->with('success', 'Analisis Risiko ' . $kode . ' berhasil dipindahkan ke Arsip!');
     }
 }

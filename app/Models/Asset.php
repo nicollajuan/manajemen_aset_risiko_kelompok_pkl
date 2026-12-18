@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class Asset extends Model
 {
@@ -23,6 +24,16 @@ class Asset extends Model
         'tahun',
         'tanggal_mulai_digunakan',
         'kritikalitas',
+        
+        // Parameter Penilaian BSSN / CIA Triad
+        'param_kategori_fisik',
+        'param_kategori_se',
+        'param_kategori_sarana',
+        'param_c',
+        'param_i',
+        'param_a',
+
+        // Spesifikasi Teknis
         'spesifikasi_hardware',
         'url_aplikasi',
         'ip_address',
@@ -31,13 +42,15 @@ class Asset extends Model
         'nomor_dokumen',
         'format_penyimpanan',
         'retensi_aset',
+
+        // Maker-Checker & Lifecycle Status
         'status_approval',
         'catatan_admin',
         'alasan_penolakan',
         'alasan_penghapusan',
     ];
 
-    // Otomatis lampirkan atribut dinamis saat model dikonversi ke JSON/Array
+    // Otomatis sertakan kalkulasi dinamis saat serialisasi JSON / Array
     protected $appends = [
         'umur_aset', 
         'status_retensi_info', 
@@ -64,11 +77,30 @@ class Asset extends Model
     }
 
     // ==========================================
+    // 🔍 QUERY SCOPES (MEMUDAHKAN FILTER DATA)
+    // ==========================================
+
+    public function scopeApproved($query)
+    {
+        return $query->where('status_approval', 'Disetujui');
+    }
+
+    public function scopePending($query)
+    {
+        return $query->where('status_approval', 'Menunggu');
+    }
+
+    public function scopeRejected($query)
+    {
+        return $query->where('status_approval', 'Ditolak');
+    }
+
+    // ==========================================
     // ⚙️ LOGIKA SIKLUS HIDUP & COUNTDOWN RETENSI
     // ==========================================
 
     /**
-     * 1. Hitung Umur Pakai Aset (Tahun Berjalan - Tahun Perolehan)
+     * 1. Hitung Umur Pakai Aset (Tahun Berjalan - Tahun Pengadaan)
      */
     public function getUmurAsetAttribute()
     {
@@ -92,8 +124,8 @@ class Asset extends Model
      * 2. Evaluasi Batas Masa Pakai & Rekomendasi Peremajaan
      * Standar Teknis:
      * - Hardware / Server: Maks. 5 Tahun
-     * - Software: Maks. 4 Tahun (evaluasi lisensi & versi)
-     * - Sarana Pendukung (Genset, UPS, AC): Maks. 8 Tahun
+     * - Software: Maks. 4 Tahun (evaluasi siklus lisensi/arsitektur)
+     * - Sarana Pendukung (Genset, UPS, AC Data Center): Maks. 8 Tahun
      */
     public function getRekomendasiPeremajaanAttribute()
     {
@@ -103,7 +135,7 @@ class Asset extends Model
 
         $tahunSekarang = (int) date('Y');
         $umur = $tahunSekarang - (int) $this->tahun;
-        $batasPakai = 5; // Default standar 5 tahun
+        $batasPakai = 5; // Standar default 5 tahun
 
         if ($this->klasifikasi === 'Sarana Pendukung') {
             $batasPakai = 8;
@@ -133,7 +165,7 @@ class Asset extends Model
     }
 
     /**
-     * 3. Countdown Masa Retensi Visual (Khusus Data & Informasi)
+     * 3. Countdown Masa Retensi Dokumen Data & Informasi
      */
     public function getStatusRetensiInfoAttribute()
     {
@@ -141,16 +173,29 @@ class Asset extends Model
             return null;
         }
 
-        // Ekstrak angka durasi tahun (contoh: "5 Tahun", "3 Thn", "Permanen", dll.)
-        preg_match('/\d+/', $this->retensi_aset, $matches);
-        $durasiRetensi = isset($matches[0]) ? (int) $matches[0] : 0;
+        $retensiStr = strtolower(trim($this->retensi_aset));
 
-        if ($durasiRetensi === 0) {
+        // Jika retensi diatur permanen atau tidak dibatasi
+        if (str_contains($retensiStr, 'permanen') || str_contains($retensiStr, 'selamanya')) {
             return [
                 'countdown'   => 'Permanen',
                 'sisa_tahun'  => 999,
                 'status'      => 'Tidak Terbatas',
                 'badge_color' => 'bg-sky-100 text-sky-800 border-sky-200',
+                'siap_musnah' => false,
+            ];
+        }
+
+        // Ekstrak angka durasi tahun
+        preg_match('/\d+/', $this->retensi_aset, $matches);
+        $durasiRetensi = isset($matches[0]) ? (int) $matches[0] : 0;
+
+        if ($durasiRetensi === 0) {
+            return [
+                'countdown'   => $this->retensi_aset,
+                'sisa_tahun'  => 0,
+                'status'      => 'Kustom',
+                'badge_color' => 'bg-gray-100 text-gray-800 border-gray-200',
                 'siap_musnah' => false,
             ];
         }

@@ -6,91 +6,86 @@ use Illuminate\Http\Request;
 use App\Models\KnowledgeAsset;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\KnowledgeAssetExport; // Sesuaikan dengan class export Excel Anda jika ada
 
 class KnowledgeAssetController extends Controller
 {
     /**
      * Menampilkan daftar Aset Pengetahuan beserta statistik & Log Aktivitas Terbaru
      */
-    /**
-     * Menampilkan daftar Aset Pengetahuan beserta statistik & Log Aktivitas Terbaru
-     */
     public function index(Request $request)
-{
-    $user = auth()->user();
-    $showArchived = $request->has('archived') && $request->archived == 'true';
+    {
+        $user = auth()->user();
+        $showArchived = $request->has('archived') && $request->archived == 'true';
 
-    // 1. Inisialisasi Query Aset Pengetahuan
-    $query = KnowledgeAsset::query();
+        // 1. Inisialisasi Query Aset Pengetahuan dengan Eager Loading Relasi
+        $query = KnowledgeAsset::with(['asset', 'risk']);
 
-    // Mode Arsip
-    if ($showArchived) {
-        $query->onlyTrashed();
+        // Mode Arsip
+        if ($showArchived) {
+            $query->onlyTrashed();
+        }
+
+        // ISOLASI DATA BERDASARKAN HAK AKSES ROLE (SPBE Guardrail)
+        if ($user->role !== 'admin') {
+            $query->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere(function ($sub) {
+                      $sub->where('status_approval', 'Disetujui')
+                          ->where('tingkat_aksesibilitas', 'Publik');
+                  });
+            });
+        }
+
+        // Ambil Data dengan Paginasi
+        $assets = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
+
+        // Hitung Ringkasan Statistik
+        $statQuery = KnowledgeAsset::query();
+        if ($user->role !== 'admin') {
+            $statQuery->where('user_id', $user->id);
+        }
+
+        $totalExplicit = (clone $statQuery)->where('jenis_pengetahuan', 'Explicit')->count();
+        $totalTacit    = (clone $statQuery)->where('jenis_pengetahuan', 'Tacit')->count();
+
+        // Query Riwayat Aktivitas Terbaru
+        $activityQuery = DB::table('activity_logs')
+            ->where('modul', 'Knowledge Management');
+
+        if ($user->role !== 'admin') {
+            $activityQuery->where('user_id', $user->id);
+        }
+
+        $recentActivities = $activityQuery->orderBy('created_at', 'desc')->limit(5)->get();
+
+        // Hitung Notifikasi Khusus User / Admin
+        $rejectedCount = 0;
+        $approvedCount = 0;
+
+        if ($user->role !== 'admin') {
+            $rejectedCount = KnowledgeAsset::where('user_id', $user->id)
+                ->where('status_approval', 'Ditolak')
+                ->count();
+
+            $approvedCount = KnowledgeAsset::where('user_id', $user->id)
+                ->where('status_approval', 'Disetujui')
+                ->where('updated_at', '>=', now()->subHours(24))
+                ->count();
+        }
+
+        return view('knowledge.index', compact(
+            'assets', 
+            'totalExplicit', 
+            'totalTacit', 
+            'recentActivities', 
+            'showArchived',
+            'rejectedCount',
+            'approvedCount'
+        ));
     }
-
-    // 🔒 ISOLASI DATA BERDASARKAN HAK AKSES ROLE (SPBE/BSSN GUARDRAIL)
-    if ($user->role !== 'admin') {
-        // Jika akun 'user' (Unit Kerja / Coco):
-        // Hanya tampilkan data yang dibuat oleh dirinya sendiri ATAU data publik yang sudah Divalidasi Admin
-        $query->where(function ($q) use ($user) {
-            $q->where('user_id', $user->id) // Data miliknya sendiri
-              ->orWhere(function ($sub) {    // ATAU data user lain yang sudah resmi divalidasi publik
-                  $sub->where('status_approval', 'Disetujui')
-                      ->where('tingkat_aksesibilitas', 'Publik');
-              });
-        });
-    }
-
-    // Ambil Data dengan Paginasi
-    $assets = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
-
-    // 📊 Hitung Ringkasan Statistik (Disesuaikan dengan Hak Akses User)
-    $statQuery = KnowledgeAsset::query();
-    if ($user->role !== 'admin') {
-        $statQuery->where('user_id', $user->id);
-    }
-
-    $totalExplicit = (clone $statQuery)->where('jenis_pengetahuan', 'Explicit')->count();
-    $totalTacit    = (clone $statQuery)->where('jenis_pengetahuan', 'Tacit')->count();
-
-    // 🕒 Query Riwayat Aktivitas Terbaru (Khusus Milik User Sendiri jika bukan Admin)
-    $activityQuery = \Illuminate\Support\Facades\DB::table('activity_logs')
-        ->where('modul', 'Knowledge Management');
-
-    if ($user->role !== 'admin') {
-        $activityQuery->where('user_id', $user->id);
-    }
-
-    $recentActivities = $activityQuery->orderBy('created_at', 'desc')->limit(5)->get();
-
-    // Hitung Notifikasi Khusus User
-    $rejectedCount = 0;
-    $approvedCount = 0;
-
-    if ($user->role !== 'admin') {
-        $rejectedCount = KnowledgeAsset::where('user_id', $user->id)
-            ->where('status_approval', 'Ditolak')
-            ->count();
-
-        $approvedCount = KnowledgeAsset::where('user_id', $user->id)
-            ->where('status_approval', 'Disetujui')
-            ->where('updated_at', '>=', now()->subHours(24))
-            ->count();
-    } else {
-        // Khusus Admin: Hitung antrean usulan yang pending
-        $pendingKmCount = KnowledgeAsset::where('status_approval', 'Menunggu')->count();
-    }
-
-    return view('knowledge.index', compact(
-        'assets', 
-        'totalExplicit', 
-        'totalTacit', 
-        'recentActivities', 
-        'showArchived',
-        'rejectedCount',
-        'approvedCount'
-    ));
-}
 
     /**
      * Helper internal untuk mencatat aktivitas ke tabel activity_logs
@@ -100,7 +95,7 @@ class KnowledgeAssetController extends Controller
         DB::table('activity_logs')->insert([
             'user_id'    => auth()->id(),
             'modul'      => 'Knowledge Management',
-            'aksi'       => $aksi, // 'dibuat', 'diperbarui', 'divalidasi', 'ditolak', 'dihapus', 'dipulihkan'
+            'aksi'       => $aksi, // 'dibuat', 'diperbarui', 'divalidasi', 'ditolak', 'dihapus', 'dipulihkan', 'export'
             'deskripsi'  => $deskripsi,
             'created_at' => now(),
             'updated_at' => now(),
@@ -126,7 +121,7 @@ class KnowledgeAssetController extends Controller
         $statusApproval = ($action === 'tolak') ? 'Ditolak' : 'Disetujui';
         $statusAksiLog  = ($action === 'tolak') ? 'ditolak' : 'divalidasi';
         
-        // 🌟 TANGKAP ALASAN PENOLAKAN JIKA ACTION = TOLAK
+        // TANGKAP ALASAN PENOLAKAN JIKA ACTION = TOLAK
         $alasanPenolakan = ($action === 'tolak') ? $request->input('alasan_penolakan') : null;
 
         $pesanFlash = ($action === 'tolak') 
@@ -142,6 +137,38 @@ class KnowledgeAssetController extends Controller
         $this->recordLog($statusAksiLog, $item->nama_aset_pengetahuan);
 
         return redirect()->route('knowledge.index')->with('success', $pesanFlash);
+    }
+
+    /**
+     * Mengunduh berkas fisik repositori pengetahuan
+     */
+    public function downloadFile($id)
+    {
+        $asset = DB::table('knowledge_assets')->where('id', $id)->first();
+
+        if (!$asset || empty($asset->lokasi_link_repositori)) {
+            return back()->with('error', 'Tautan atau berkas repositori tidak ditemukan.');
+        }
+
+        $link = trim($asset->lokasi_link_repositori);
+
+        // 1. Jika berupa URL Web / Tautan Eksternal (http, https, www)
+        if (str_starts_with($link, 'http://') || str_starts_with($link, 'https://')) {
+            return redirect()->away($link);
+        }
+
+        if (str_starts_with($link, 'www.')) {
+            return redirect()->away('https://' . $link);
+        }
+
+        // 2. Jika berupa File Fisik Terunggah di Storage Lokal
+        $filePath = str_replace('/storage/', '', $link);
+
+        if (Storage::disk('public')->exists($filePath)) {
+            return Storage::disk('public')->response($filePath);
+        }
+
+        return back()->with('error', 'Berkas fisik tidak ditemukan di server.');
     }
 
     /**
@@ -187,8 +214,8 @@ class KnowledgeAssetController extends Controller
         // Status approval otomatis Disetujui untuk Admin, Menunggu untuk Unit Kerja
         $statusApproval = (auth()->user()->role === 'admin') ? 'Disetujui' : 'Menunggu';
         $pesanFlash = (auth()->user()->role === 'admin') 
-    ? 'Aset Pengetahuan baru berhasil ditambahkan dan langsung divalidasi!' 
-    : 'Usulan Aset Pengetahuan berhasil dikirim! Menunggu pemeriksaan dan validasi Admin.';
+            ? 'Aset Pengetahuan baru berhasil ditambahkan dan langsung divalidasi!' 
+            : 'Usulan Aset Pengetahuan berhasil dikirim! Menunggu pemeriksaan dan validasi Admin.';
 
         DB::table('knowledge_assets')->insert([
             'user_id'               => auth()->id(), 
@@ -216,7 +243,7 @@ class KnowledgeAssetController extends Controller
     }
 
     /**
-     * Menampilkan form edit Aset Pengetahuan (Khusus Admin / Tim Koordinasi SPBE)
+     * Menampilkan form edit Aset Pengetahuan
      */
     public function edit($id)
     {
@@ -229,7 +256,7 @@ class KnowledgeAssetController extends Controller
         $isAdmin = auth()->user()->role === 'admin';
         $isRejected = ($asset->status_approval === 'Ditolak');
 
-        // 🌟 PERBAIKAN HAK AKSES: Tolak akses jika BUKAN Admin DAN statusnya BUKAN Ditolak
+        // Proteksi Akses: Tolak jika BUKAN Admin DAN statusnya BUKAN Ditolak
         if (!$isAdmin && !$isRejected) {
             return redirect()->route('knowledge.index')->with('error', 'Akses ditolak! Anda hanya dapat mengedit usulan yang berstatus Ditolak.');
         }
@@ -241,9 +268,6 @@ class KnowledgeAssetController extends Controller
     }
 
     /**
-     * Memproses pembaruan data Aset Pengetahuan (Khusus Admin / Tim Koordinasi SPBE)
-     */
-    /**
      * Memproses pembaruan data Aset Pengetahuan
      */
     public function update(Request $request, $id)
@@ -254,7 +278,6 @@ class KnowledgeAssetController extends Controller
             return redirect()->route('knowledge.index')->with('error', 'Aset Pengetahuan tidak ditemukan.');
         }
 
-        // 🌟 DEKLARASIKAN $isAdmin SEBELUM DIGUNAKAN
         $isAdmin = auth()->user()->role === 'admin';
         $isRejected = ($asset->status_approval === 'Ditolak');
 
@@ -287,9 +310,9 @@ class KnowledgeAssetController extends Controller
             }
         }
 
-        // 🌟 LOGIKA PENGEMBALIAN STATUS & RESET CATATAN REVISI
+        // LOGIKA PENGEMBALIAN STATUS & RESET CATATAN REVISI
         $statusApproval  = $isAdmin ? $asset->status_approval : 'Menunggu';
-        $alasanPenolakan = $isAdmin ? $asset->alasan_penolakan : null; // Reset alasan jika user yang edit
+        $alasanPenolakan = $isAdmin ? $asset->alasan_penolakan : null;
 
         DB::table('knowledge_assets')->where('id', $id)->update([
             'asset_id'              => $request->asset_id,
@@ -320,7 +343,7 @@ class KnowledgeAssetController extends Controller
     }
 
     /**
-     * Menampilkan seluruh halaman riwayat aktivitas dengan sistem Pagination
+     * Menampilkan halaman riwayat aktivitas (Log)
      */
     public function activityLogs()
     {
@@ -329,17 +352,17 @@ class KnowledgeAssetController extends Controller
             ->select('activity_logs.*', 'users.name as nama_pengguna')
             ->where('activity_logs.modul', 'Knowledge Management')
             ->orderBy('activity_logs.created_at', 'desc')
-            ->paginate(15); // Menampilkan 15 data per halaman
+            ->paginate(15);
 
         return view('knowledge.logs', compact('logs'));
     }
 
     /**
-     * Memproses hapus data Aset Pengetahuan (Khusus Admin / Tim Koordinasi SPBE)
+     * Memproses hapus sementara (Soft Delete) data Aset Pengetahuan
      */
     public function destroy($id)
     {
-        $asset = \App\Models\KnowledgeAsset::findOrFail($id);
+        $asset = KnowledgeAsset::findOrFail($id);
 
         if (auth()->user()->role !== 'admin') {
             return redirect()->route('knowledge.index')->with('error', 'Akses ditolak! Unit Kerja tidak memiliki izin menghapus berkas dokumen repositori.');
@@ -363,10 +386,9 @@ class KnowledgeAssetController extends Controller
             return redirect()->route('knowledge.index')->with('error', 'Akses ditolak!');
         }
 
-        $asset = \App\Models\KnowledgeAsset::onlyTrashed()->findOrFail($id);
+        $asset = KnowledgeAsset::onlyTrashed()->findOrFail($id);
         $asset->restore();
 
-        // Catat Log
         $this->recordLog('dipulihkan', $asset->nama_aset_pengetahuan);
 
         return redirect()->route('knowledge.index')->with('success', 'Aset Pengetahuan ' . $asset->kode_aset_km . ' berhasil dipulihkan dari Arsip!');
@@ -375,20 +397,87 @@ class KnowledgeAssetController extends Controller
     /**
      * Menghapus aset pengetahuan secara permanen dari Database
      */
-    public function forceDelete($id)
+    public function forceDelete(Request $request, $id)
     {
         if (auth()->user()->role !== 'admin') {
             return redirect()->route('knowledge.index')->with('error', 'Akses ditolak!');
         }
 
-        $asset = \App\Models\KnowledgeAsset::onlyTrashed()->findOrFail($id);
+        $request->validate([
+            'nomor_bap'          => 'required|string|max:255',
+            'alasan_pemusnahan'  => 'required|string|max:1000',
+        ]);
+
+        $asset = KnowledgeAsset::onlyTrashed()->findOrFail($id);
         $nama = $asset->nama_aset_pengetahuan;
+        $kode = $asset->kode_aset_km;
+
+        // Hapus fisik file jika ada di storage
+        if ($asset->lokasi_link_repositori && Storage::disk('public')->exists(str_replace('/storage/', '', $asset->lokasi_link_repositori))) {
+            Storage::disk('public')->delete(str_replace('/storage/', '', $asset->lokasi_link_repositori));
+        }
+
         $asset->forceDelete();
 
-        // Catat Log
-        $this->recordLog('dihapus_permanen', $nama);
+        // Catat log lengkap beserta BAP
+        $logDeskripsi = "Pemusnahan permanen aset [{$kode} - {$nama}] berdasarkan BAP: {$request->nomor_bap}. Alasan: {$request->alasan_pemusnahan}";
+        $this->recordLog('dihapus_permanen', $logDeskripsi);
 
-        return redirect()->route('knowledge.index')->with('success', 'Aset Pengetahuan berhasil dihapus permanen.');
+        return redirect()->route('knowledge.index', ['archived' => 'true'])->with('success', "Aset Pengetahuan {$kode} berhasil dimusnahkan secara permanen.");
+    }
+
+    /**
+     * Mengunduh / Menampilkan Pratinjau Laporan Register Aset Pengetahuan (PDF)
+     */
+    public function exportPdf(Request $request)
+    {
+        $user = auth()->user();
+        $jenisFilter = $request->input('jenis');
+
+        $query = KnowledgeAsset::with(['asset', 'risk']);
+
+        // Isolasi Akses Non-Admin
+        if ($user->role !== 'admin') {
+            $query->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere(function ($sub) {
+                      $sub->where('status_approval', 'Disetujui')
+                          ->where('tingkat_aksesibilitas', 'Publik');
+                  });
+            });
+        }
+
+        // Filter Jenis Pengetahuan jika dipilih
+        if (!empty($jenisFilter)) {
+            $query->where('jenis_pengetahuan', $jenisFilter);
+        }
+
+        $assets = $query->orderBy('created_at', 'desc')->get();
+
+        // Catat Log Aktivitas Cetak Laporan
+        $this->recordLog('export', 'Cetak Dokumen Register Aset Pengetahuan (PDF)');
+
+        // Stream view PDF (resources/views/knowledge/pdf.blade.php)
+        $pdf = Pdf::loadView('knowledge.pdf', [
+            'assets' => $assets,
+            'jenis'  => $jenisFilter
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->stream('Register_Aset_Pengetahuan_SPBE_' . date('Ymd_His') . '.pdf');
+    }
+
+    /**
+     * Mengunduh Laporan Register Aset Pengetahuan (Excel)
+     */
+    public function exportExcel(Request $request)
+    {
+        $this->recordLog('export', 'Export File Excel Register Aset Pengetahuan');
+
+        if (class_exists(KnowledgeAssetExport::class)) {
+            return Excel::download(new KnowledgeAssetExport($request->input('jenis')), 'Register_Aset_Pengetahuan_SPBE_' . date('Ymd_His') . '.xlsx');
+        }
+
+        return back()->with('error', 'Class KnowledgeAssetExport belum dikonfigurasi.');
     }
 
     /**
